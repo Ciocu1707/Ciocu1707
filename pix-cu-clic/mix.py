@@ -80,7 +80,8 @@ rms = lambda x: np.sqrt(np.mean(x[np.abs(x).sum(1) > 1e-4] ** 2) + 1e-12)
 mus *= (rms(vo) / 10 ** (10 / 20)) / rms(mus)
 fx *= (rms(vo) / 10 ** (4 / 20)) / rms(fx)
 mix = vo + mus + fx
-mix = limit(mix / np.abs(mix).max() * .9) if mix.ndim == 1 else np.stack([limit(mix[:, 0] / np.abs(mix).max() * .9), limit(mix[:, 1] / np.abs(mix).max() * .9)], 1)
+mix = mix / np.abs(mix).max() * .9 * 3.2   # tame the click transients so loudness, not peaks, sets the level
+mix = np.stack([limit(limit(mix[:, c], .89, .002), .89, .005) for c in (0, 1)], 1)
 os.makedirs(os.path.join(HERE, 'out'), exist_ok=True)
 sf.write(os.path.join(HERE, 'out', 'mix.wav'), mix.astype(np.float32), SR)
 print('mix', mix.shape[0] / SR, 's')
