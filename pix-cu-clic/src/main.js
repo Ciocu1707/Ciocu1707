@@ -196,7 +196,7 @@ const v3 = new THREE.Vector3();
 const proj = (x, y, z) => { v3.set(x, y, z).project(camera); return [(v3.x + 1) / 2 * W, (1 - v3.y) / 2 * H]; };
 const fade = (t, a, d = .3) => ss(seg(t, a, a + d));
 function label(t, o) {
-  const { t0, t1, a, lx, idx, name, spec, id, align = 'left' } = o; const ly = clamp(o.ly, 170, H - 300);
+  const { t0, t1, a, lx, idx, name, spec, id, align = 'left' } = o; const ly = clamp(o.ly, 170, H - 600);
   const dl = eo(seg(t, t0, t0 + .38)), tx = fade(t, t0 + .18, .32), out = 1 - fade(t, t1 - .3, .3);
   if (dl <= 0 || out <= 0) return;
   const [ax, ay] = a, dir = align === 'left' ? 1 : -1, ex = lx - dir * 30;
@@ -246,7 +246,7 @@ function wrap(text, maxW) {
 const SUBFONT = `600 46px ${SANS}`;
 function drawOverlay(t) {
   texts = []; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, H);
-  const S = state, LX = 640;
+  const S = state, LX = 600;   // label column clear of the Shorts buttons on the right
   // 1 · the parts, right-hand column
   if (t > LBL.column[0] - .05 && t < LBL.column[1] + .1) {
     const items = [
@@ -260,7 +260,7 @@ function drawOverlay(t) {
     items.forEach(o => o.p = proj(...o.a)); items.sort((a, b) => a.p[1] - b.p[1]);
     const pts = items.map(o => o.p), ys = pts.map(p => p[1]);
     for (let it = 0; it < 6; it++) for (let i = 1; i < ys.length; i++) if (ys[i] - ys[i - 1] < 96) { const m = (ys[i] + ys[i - 1]) / 2; ys[i - 1] = m - 48; ys[i] = m + 48; }
-    items.forEach((o, i) => (pts[i][1] > 40 && pts[i][1] < H - 260) && label(t, { id: o.id, t0: LBL.column[0] + i * .16, t1: LBL.column[1], a: pts[i], lx: LX, ly: ys[i], idx: String(i + 1).padStart(2, '0'), name: o.name, spec: o.spec }));
+    items.forEach((o, i) => (pts[i][1] > 40 && pts[i][1] < H - 560) && label(t, { id: o.id, t0: LBL.column[0] + i * .16, t1: LBL.column[1], a: pts[i], lx: LX, ly: ys[i], idx: String(i + 1).padStart(2, '0'), name: o.name, spec: o.spec }));
   }
   // 2 · the refill, measured
   const ry0 = S.refY - .5, ry1 = S.refY + RL;
@@ -308,8 +308,8 @@ function drawOverlay(t) {
     if (t < c.t0 || t > c.t1) continue;
     const k = Math.min(fade(t, c.t0, .12), 1 - fade(t, c.t1 - .12, .12));
     g.globalAlpha = k; g.textAlign = 'center'; g.font = SUBFONT; g.shadowColor = 'rgba(0,0,0,.8)'; g.shadowBlur = 16; g.fillStyle = INK;
-    const lines = wrap(c.text, W - 140);
-    lines.forEach((l, i) => g.fillText(l, W / 2, H - 150 - (lines.length - 1 - i) * 58));
+    const lines = wrap(c.text, W - 280);   // Shorts safe area: clear of the right-hand buttons
+    lines.forEach((l, i) => g.fillText(l, W / 2, H - 520 - (lines.length - 1 - i) * 58));
     g.shadowBlur = 0; g.textAlign = 'left';
   }
   g.globalAlpha = 1;
