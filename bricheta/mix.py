@@ -103,7 +103,7 @@ rms = lambda x: np.sqrt(np.mean(x[np.abs(x).sum(1) > 1e-4] ** 2) + 1e-12)
 mus *= (rms(vo) / 10 ** (10 / 20)) / rms(mus)
 fx *= (rms(vo) / 10 ** (4 / 20)) / rms(fx)
 mix = vo + mus + fx
-mix = mix / np.abs(mix).max() * .9 * 3.0
+mix = mix / np.abs(mix).max() * .9 * 4.0
 mix = np.stack([limit(limit(mix[:, c], .89, .002), .89, .005) for c in (0, 1)], 1)
 os.makedirs(os.path.join(HERE, 'out'), exist_ok=True)
 sf.write(os.path.join(HERE, 'out', 'mix.wav'), mix.astype(np.float32), SR)

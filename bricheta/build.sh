@@ -10,4 +10,6 @@ node -e "import('$HERE/src/timeline.js').then(m => require('fs').writeFileSync('
 "$LIB/.venv/bin/python" core/render/srt.py "$HERE/cues.json" "$HERE/bricheta.srt"
 node core/render/video.mjs "$HERE" --fps 24 --workers 4 --size 1080x1920 --out "$HERE/out/video.mp4"
 "$LIB/.venv/bin/python" "$HERE/mix.py"
-sh core/render/mux.sh "$HERE/out/video.mp4" "$HERE/out/mix.wav" "$HERE/bricheta.mp4" 24 1
+# 4× oversampled peak limiter: the strikes leave inter-sample peaks that loudnorm cannot hold under −1 dBTP
+ffmpeg -hide_banner -loglevel error -y -i "$HERE/out/mix.wav" -af "aresample=192000,alimiter=limit=0.7:attack=1:release=40:level=false,aresample=48000" -c:a pcm_f32le "$HERE/out/mix_tp.wav"
+sh core/render/mux.sh "$HERE/out/video.mp4" "$HERE/out/mix_tp.wav" "$HERE/bricheta.mp4" 24 1
