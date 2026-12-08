@@ -13,7 +13,7 @@ Text:
 3. Jos, butan. Fierbe la zero grade, dar aici stă lichid, sub presiune.
 4. Un arc împinge cremenea în rotița de oțel.
 5. Doar că nu e cremene. E ferroceriu.
-6. Rotița rupe din el bucăți mici, care ard: scântei de peste trei mii de grade.
+6. Rotița rupe din el bucăți mici, care ard: scântei de până la trei mii trei sute de grade.
 7. În aceeași clipă, pârghia deschide supapa, iar gazul iese prin duză.
 8. Scânteia întâlnește gazul. Flacără.
 9. Așa e construit focul din buzunar.
