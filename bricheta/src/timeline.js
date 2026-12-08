@@ -1,10 +1,14 @@
 // One timeline for picture, sound and subtitles. Times in seconds.
 // The narration is cut into its 9 lines (audio/voice.wav, silence-detected) and each line is placed at LINE[i]:
-// the picture sets the pace, the voice follows it. LINE is provisional until the user's WAV arrives.
-export const DUR = 41.0;
-export const LINE = [0.55, 5.3, 8.9, 14.6, 17.9, 21.2, 27.9, 33.5, 36.6];
+// The film was designed on a 41 s draft (T0, LBL0, CAM0 below, in draft time); once the voice arrived, every draft time
+// is warped piecewise-linearly so each line's start and end land where the real line does. Fixed motion lengths in main.js stay.
+const DRAFT = [[0, 0], [.55, .55], [3.95, 5.85], [5.3, 7.2], [7.7, 9.5], [8.9, 10.7], [13.9, 17.2], [14.6, 17.9], [17.4, 21.0], [17.9, 21.5],
+  [20.7, 24.3], [21.2, 24.8], [27.2, 31.0], [27.9, 31.7], [32.2, 36.8], [33.5, 38.1], [36.1, 41.3], [36.6, 41.8], [39.0, 44.3], [41.0, 46.3]];
+export const warp = t => { for (let i = 1; i < DRAFT.length; i++) { const [a0, b0] = DRAFT[i - 1], [a1, b1] = DRAFT[i]; if (t <= a1) return +(b0 + (t - a0) * (b1 - b0) / (a1 - a0)).toFixed(3); } return t; };
+export const DUR = 46.3;
+export const LINE = [0.55, 7.2, 10.7, 17.9, 21.5, 24.8, 31.7, 38.1, 41.8];
 
-export const T = {
+const T0 = {
   strike0: .3, press0: .38, ignite0: .5, release0: 4.1,      // opening: a real strike in macro, flame
   explode: 4.7,                                              // hood, wheel, nozzle, lever, flint, spring leave (staggered)
   tank: 10.2,                                                // camera down to the reservoir, body turns to glass
@@ -19,7 +23,7 @@ export const T = {
 };
 
 // labels [t0, t1]
-export const LBL = {
+const LBL0 = {
   model: [0.3, 4.4],
   column: [5.7, 10.4],
   butane: [10.9, 14.3], boil: [11.9, 14.3],
@@ -46,11 +50,11 @@ export const CUES = [
   { line: 7, text: 'Scânteia întâlnește gazul. Flacără.' },
   { line: 8, text: 'Așa e construit focul din buzunar.' },
 ];
-// filled by build (voice lengths): [start, end] of each line; provisional estimates until then
-export const LINE_LEN = [3.4, 2.4, 5.0, 2.8, 2.8, 6.0, 4.3, 2.6, 2.4];
+// spoken length of each line (audio/lines/NN.wav, without the tail)
+export const LINE_LEN = [5.3, 2.3, 6.5, 3.1, 2.8, 6.2, 5.1, 3.2, 2.5];
 
 // camera keys: [t, azimuth°, elevation°, distance mm, [x,y,z] target, fov°, shift px]
-export const CAM = [
+const CAM0 = [
   [0.0, 14, 8, 165, [0, 70, 0], 24, 0],
   [3.6, 20, 9, 175, [0, 69, 0], 24, 0],
   [4.7, 24, 10, 300, [0, 50, 0], 24, 80],
@@ -80,6 +84,10 @@ export function cueTimes() {
     const tot = parts.reduce((s, c) => s + c.text.length, 0); let t = a;
     for (const c of parts) { const d = len * c.text.length / tot; out.push({ t0: +(t - .05).toFixed(2), t1: +(t + d + .25).toFixed(2), text: c.text }); t += d; }
   }
-  for (let k = 0; k < out.length - 1; k++) out[k].t1 = Math.min(out[k].t1, out[k + 1].t0 - .05);
+  for (let k = 0; k < out.length - 1; k++) out[k].t1 = +Math.min(out[k].t1, out[k + 1].t0 - .05).toFixed(2);
   return out;
 }
+
+export const T = Object.fromEntries(Object.entries(T0).map(([k, v]) => [k, warp(v)]));
+export const LBL = Object.fromEntries(Object.entries(LBL0).map(([k, v]) => [k, v.map(warp)]));
+export const CAM = CAM0.map(([t, ...r]) => [warp(t), ...r]);
