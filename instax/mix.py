@@ -33,27 +33,36 @@ def bed(x, t0, t1, g, fi=.08, fo=.25, pan=0):   # a looped sound held from t0 to
     add(fx, y, t0, g, pan)
 
 # ---- foley
-G = {'pin': .28, 'keyIn': .3, 'turn': .9, 'turnBack': .55, 'pop': .8, 'shut': .85, 'glass': .35, 'whoosh': .38, 'whooshIn': .3,
-     'tick': .33, 'lift': .4, 'settle': .4, 'pen': .22, 'block': .75, 'card': .3}
-SRC = {'keyIn': 'metal', 'turnBack': 'turn', 'pop': 'latch', 'shut': 'latch', 'whooshIn': 'whoosh', 'settle': 'metal', 'card': 'tick'}
-rnd = np.random.default_rng(5)
+mot = S['motor'][int(1.0 * SR):int(3.2 * SR)]
+S['whir'] = lp(pitch(mot, 7), 3500) * .8
+S['rollbed'] = lp(pitch(mot, -2), 1800)
+S['squish'] = lp(S['crunch'][:int(.55 * SR)], 1400) * np.hanning(int(.55 * SR)) ** .3
+def whine(d=.5):   # the flash recharging: a thin rising whine
+    tt = np.arange(int(d * SR)) / SR; f = 2200 + 5200 * (tt / d) ** .7
+    return np.sin(2 * np.pi * np.cumsum(f) / SR) * np.minimum(1, tt / .05) * (1 - tt / d) ** .5 * .5
+rng = np.random.default_rng(3)
+def smear(d):      # reagent spreading: soft wet noise
+    n = int(d * SR); x = lp(rng.standard_normal(n), 700) * np.sin(np.pi * np.arange(n) / n) ** .6
+    return x / (np.abs(x).max() + 1e-9)
+G = {'button': .55, 'shutter': .7, 'flash': .5, 'paper': .5, 'whoosh': .38, 'glass': .35, 'lift': .4, 'settle': .35,
+     'tick': .33, 'shOpen': .6, 'shShut': .6, 'crush': .8, 'clear': .3, 'rise': .3, 'glint': .3}
+SRC = {'settle': 'thud', 'shOpen': 'shopen', 'shShut': 'shshut', 'crush': 'squish', 'clear': 'glass', 'rise': 'glint'}
 for e in EV:
-    ty = e['type']; g = G.get(ty, 0)
+    ty = e['type']; t = e['t']; pan = e.get('pan', 0)
+    if ty == 'motor': bed(S['whir'], t, t + e['d'], .5, .05, .12); continue
+    if ty == 'roll': bed(S['rollbed'], t, t + e['d'], .35, .1, .3, .1); continue
+    if ty == 'spread': add(fx, smear(2.6), t, .35, 0); continue
+    if ty == 'flash': add(fx, hp(thump(.12, 160), 200), t, .4, -.2); add(fx, whine(.55), t + .12, .12, -.2); add(fx, hp(S['glint'], 3000), t, .25, -.2); continue
+    g = G.get(ty, 0)
     if g <= 0: continue
-    x = S[SRC.get(ty, ty)]; pan = e.get('pan', 0)
-    if ty == 'pin': x = hp(pitch(S['pin'], rnd.uniform(3, 7)), 1500); g *= rnd.uniform(.7, 1.0)
-    if ty == 'keyIn': x = hp(pitch(x, -3), 800)
-    if ty == 'turnBack': x = pitch(x, 1)
-    if ty == 'shut': x = pitch(x, -2)
-    if ty == 'lift': x = pitch(x, 3)
-    if ty == 'card': x = pitch(x, -5)
-    if ty in ('whoosh', 'whooshIn'): add(fx, x, e['t'] - .45, g, pan)
-    elif ty == 'turn': add(fx, x, e['t'] - .3, g, pan)
-    elif ty == 'block': add(fx, lp(x, 2500), e['t'], g, pan); add(fx, thump(.25, 90), e['t'], .2, 0)
-    else: add(fx, x, e['t'], g, pan)
+    x = S[SRC.get(ty, ty)]
+    if ty == 'whoosh': add(fx, S['whoosh'], t - .45, g, pan)
+    elif ty == 'settle': add(fx, pitch(x, 4), t, g, pan)
+    elif ty == 'crush': add(fx, x, t - .05, g, 0); add(fx, thump(.2, 70), t, .25, 0)
+    else: add(fx, x, t, g, pan)
 room = np.tile(S['room'], int(DUR / 6) + 2)[:N]; fx[:, 0] += room * .05; fx[:, 1] += room * .05
 
-# ---- score: 96 BPM, marimba outside the lock, vibraphone inside it
+# ---- score: 96 BPM, a light marimba over the camera, vibraphone over the film
 B = 60 / 96
 mar, vib = S['marimba'], S['vib']                 # marimba sample is C5, vibraphone F4
 def M(t, semis, v=.3, pan=0): add(mus, pitch(mar, semis), t, v, pan)
@@ -61,24 +70,24 @@ def V(t, semis, v=.25, pan=0): x = pitch(vib, semis); add(mus, x * np.linspace(1
 def bass(t, f, d=B * 1.8, v=.18):
     tt = np.arange(int(d * SR)) / SR; x = (np.sin(2 * np.pi * f * tt) + .35 * np.sin(4 * np.pi * f * tt) + .15 * np.sin(6 * np.pi * f * tt)) * np.exp(-tt / .5)
     add(mus, x, t, v, 0)
-GH, SHELLS, TITLE = first('glass'), first('whooshIn'), DUR - 2.4
-pops = at('pop')
-M(pops[0]['t'], 0, .3, -.2); M(pops[0]['t'] + B / 2, 7, .25, .2); bass(pops[0]['t'], 65.41, v=.18)
-chords = [[0, 4, 7], [-2, 2, 5], [0, 4, 9], [-5, 0, 4], [-2, 2, 7], [0, 4, 7], [-5, -1, 2]]
-inside = [GH + .6] + [e['t'] for e in at('tick')][1:6] + [e['t'] for e in at('block')][2:3]
-for t0, ch in zip(sorted(inside), chords):
-    for j, s in enumerate(ch): V(t0 + j * .06, s - 5 + 12, .12, (-.3, 0, .3)[j])
-for e in at('turn')[1:2]: V(e['t'] + .2, 7, .2); V(e['t'] + .26, 11, .16)
+fl = at('flash'); E1 = [e['t'] for e in at('paper')]; TITLE = DUR - 4.7
+M(fl[0]['t'], 0, .28, -.2); M(fl[0]['t'] + B / 2, 7, .22, .2); bass(fl[0]['t'], 65.41, v=.16)
 fig = [0, 7, 4, 9, 2, 7, 4, 12]
-t = SHELLS + .1
-while t < pops[1]['t'] - .4:
-    for i, s in enumerate(fig):
-        tt = t + i * B / 2
-        if tt < pops[1]['t'] - .4: M(tt, s - 12 if i % 4 == 0 else s - 5, .14 if i % 2 else .2, -.25 if i % 2 else .25)
-    bass(t, 65.41, v=.14); bass(t + 2 * B, 98.0, v=.1)
-    t += 4 * B
-M(pops[1]['t'], -12, .45, 0); bass(pops[1]['t'], 65.41, d=1.6, v=.22); M(pops[1]['t'] + B, 7, .25, .2); M(pops[1]['t'] + 2 * B, 12, .22, -.2)
-V(TITLE, 7, .2, 0)
+def run(t0, t1, root=0, v=1):
+    t = t0
+    while t < t1 - .3:
+        for i, s in enumerate(fig):
+            tt = t + i * B / 2
+            if tt < t1 - .3: M(tt, root + (s - 12 if i % 4 == 0 else s - 5), (.12 if i % 2 else .17) * v, -.25 if i % 2 else .25)
+        bass(t, 65.41 * 2 ** (root / 12), v=.12 * v); bass(t + 2 * B, 98.0 * 2 ** (root / 12), v=.09 * v)
+        t += 4 * B
+run(E1[0], fl[1]['t'] - .2, 0, .8)
+chords = [[0, 4, 7], [-2, 2, 5], [0, 4, 9], [-5, 0, 4], [-2, 2, 7], [0, 4, 7], [-5, -1, 2], [0, 4, 7]]
+inside = sorted([e['t'] for e in at('tick')][4:12])
+for t0, ch in zip(inside, chords):
+    for j, s in enumerate(ch): V(t0 + j * .06, s - 5 + 12, .11, (-.3, 0, .3)[j])
+run(first('rise'), TITLE + .1, 5, .9)
+M(TITLE, -12, .4, 0); bass(TITLE, 65.41, d=1.6, v=.2); M(TITLE + B, 7, .22, .2); M(TITLE + 2 * B, 12, .2, -.2); V(TITLE + 3 * B, 7, .18, 0)
 
 # ---- voice: each line of the user's file at its place on the timeline
 for e in at('line'):
