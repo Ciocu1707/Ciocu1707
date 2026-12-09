@@ -1,0 +1,47 @@
+1
+00:00:00,450 --> 00:00:04,680
+Cheia intră, se rotește, și lacătul se deschide.
+
+2
+00:00:04,730 --> 00:00:07,710
+Dar de ce merge doar cheia ta?
+
+3
+00:00:08,310 --> 00:00:12,180
+Înăuntru e un cilindru cu 5 perechi de știfturi.
+
+4
+00:00:12,550 --> 00:00:15,220
+Jos, știfturi de lungimi diferite.
+
+5
+00:00:15,270 --> 00:00:18,460
+Sus, altele, apăsate de câte un arc.
+
+6
+00:00:18,750 --> 00:00:23,330
+Fără cheie, arcurile le împing în jos și cilindrul e blocat.
+
+7
+00:00:23,650 --> 00:00:28,280
+Cheia potrivită ridică fiecare pereche exact cât trebuie.
+
+8
+00:00:28,600 --> 00:00:32,700
+Toate se opresc pe aceeași linie, iar cilindrul se poate roti.
+
+9
+00:00:33,000 --> 00:00:36,610
+Cu o cheie greșită, măcar un știft rămâne în cale.
+
+10
+00:00:37,310 --> 00:00:40,440
+Principiul ar putea avea 4.000 de ani.
+
+11
+00:00:40,490 --> 00:00:43,460
+Cheia plată cu zimți e din 1861.
+
+12
+00:00:43,950 --> 00:00:45,860
+Așa e construit un lacăt.
