@@ -1,13 +1,13 @@
 // One timeline for picture, sound and subtitles. Times in seconds.
 // Designed on a 41 s draft (T0, LBL0, CAM0, in draft time). When the voice arrives, DRAFT anchors map each draft line
 // start/end onto the real one and every draft time is warped piecewise-linearly; fixed motion lengths in main.js stay.
-// Until then DRAFT is the identity.
-const DRAFT = [[0, 0], [41, 41]];
+const DRAFT = [[0, 0], [.5, .5], [5.5, 7.46], [6.4, 8.36], [9.2, 11.93], [9.7, 12.6], [14.3, 18.21], [14.6, 18.8], [18.0, 23.08], [18.4, 23.7],
+  [21.6, 28.03], [22.2, 28.65], [25.8, 32.45], [26.4, 33.05], [29.4, 36.36], [30.4, 37.36], [36.0, 43.21], [36.8, 44.0], [38.6, 45.61], [41, 48.0]];
 export const warp = t => { for (let i = 1; i < DRAFT.length; i++) { const [a0, b0] = DRAFT[i - 1], [a1, b1] = DRAFT[i]; if (t <= a1) return +(b0 + (t - a0) * (b1 - b0) / (a1 - a0)).toFixed(3); } return t; };
-export const DUR = 41.0;
-export const LINE = [0.5, 6.4, 9.7, 14.6, 18.4, 22.2, 26.4, 30.4, 36.8];
-// spoken length of each line (estimates until the voice is cut)
-export const LINE_LEN = [5.0, 2.8, 4.6, 3.4, 3.2, 3.6, 3.0, 5.6, 1.8];
+export const DUR = 48.0;
+export const LINE = [0.5, 8.36, 12.6, 18.8, 23.7, 28.65, 33.05, 37.36, 44.0];
+// spoken length of each line (audio/lines/NN.wav, without the tail)
+export const LINE_LEN = [6.96, 3.57, 5.61, 4.28, 4.33, 3.8, 3.31, 5.85, 1.61];
 
 const T0 = {
   in0: .4, turn0: 2.3, pop0: 2.85, back0: 4.7, out0: 5.4, shut0: 5.95,    // opening: key in, turn, shackle up; back, out, shackle down
