@@ -277,6 +277,9 @@ const v3 = new THREE.Vector3();
 const proj = (x, y, z) => { v3.set(x, y, z).project(camera); return [(v3.x + 1) / 2 * W, (1 - v3.y) / 2 * H]; };
 const pw = (obj, x, y, z) => { v3.set(x, y, z); obj.localToWorld(v3); v3.project(camera); return [(v3.x + 1) / 2 * W, (1 - v3.y) / 2 * H]; };
 const fade = (t, a, d = .3) => ss(seg(t, a, a + d));
+function otext(str, x, y, col, ow) {   // text with a thin black outline, readable on white parts too
+  g.lineJoin = 'round'; g.miterLimit = 2; g.strokeStyle = 'rgba(0,0,0,.9)'; g.lineWidth = ow; g.strokeText(str, x, y); g.fillStyle = col; g.fillText(str, x, y);
+}
 function label(t, o) {
   const { t0, t1, a, lx, idx, name, spec, id, align = 'left', dotCol = INK } = o; const ly = clamp(o.ly, 170, H - 700);
   const dl = eo(seg(t, t0, t0 + .38)), tx = fade(t, t0 + .18, .32), out = 1 - fade(t, t1 - .3, .3);
@@ -290,13 +293,13 @@ function label(t, o) {
   g.stroke();
   if (tx <= 0) return;
   g.globalAlpha = out * tx; const dx = (1 - tx) * 10 * dir; g.textAlign = align;
-  const nx = align === 'left' ? lx + (idx ? 44 : 0) : lx;
-  if (idx) { g.fillStyle = ACC; g.font = `500 20px ${MONO}`; g.fillText(idx, lx + dx, ly - 7); }
-  g.fillStyle = INK; g.font = `500 36px ${SANS}`; g.fillText(name, nx + dx, ly + 5);
+  const nx = align === 'left' ? lx + (idx ? 52 : 0) : lx;
+  if (idx) { g.font = `600 24px ${MONO}`; otext(idx, lx + dx, ly - 9, ACC, 4); }
+  g.font = `500 46px ${SANS}`; otext(name, nx + dx, ly + 7, INK, 5);
   let w = g.measureText(name).width;
-  if (spec) { g.fillStyle = DIM; g.font = `400 21px ${MONO}`; g.fillText(spec, nx + dx, ly + 36); w = Math.max(w, g.measureText(spec).width); }
+  if (spec) { g.font = `500 27px ${MONO}`; otext(spec, nx + dx, ly + 46, 'rgba(241,239,233,.85)', 4); w = Math.max(w, g.measureText(spec).width); }
   g.textAlign = 'left';
-  if (tx > .99 && out > .99) { const x0 = align === 'left' ? lx : lx - w - 4, x1 = align === 'left' ? nx + w + 4 : lx; texts.push({ id, text: name + (spec ? ' ' + spec : ''), x0: Math.max(0, x0), y0: ly - 32, x1: Math.min(W, x1), y1: ly + (spec ? 44 : 14) }); }
+  if (tx > .99 && out > .99) { const x0 = align === 'left' ? lx : lx - w - 4, x1 = align === 'left' ? nx + w + 4 : lx; texts.push({ id, text: name + (spec ? ' ' + spec : ''), x0: Math.max(0, x0), y0: ly - 32, x1: Math.min(W, x1), y1: ly + (spec ? 54 : 16) }); }
 }
 function arrow(t, t0, t1, a, b) {   // a screen arrow a → b that grows in
   const k = eo(seg(t, t0, t0 + .45)), out = 1 - fade(t, t1 - .3, .3); if (k <= 0 || out <= 0) return;
@@ -311,12 +314,12 @@ function wrap(text, maxW) {
   for (const w of words) { const s = cur ? cur + ' ' + w : w; if (g.measureText(s).width > maxW && cur) { lines.push(cur); cur = w; } else cur = s; }
   lines.push(cur); return lines;
 }
-const SUBFONT = `600 46px ${SANS}`, LX = 640;   // label column clear of the Shorts buttons on the right
+const SUBFONT = `600 52px ${SANS}`, LX = 590;   // label column clear of the Shorts buttons on the right
 function card(t, t0, t1, y, big, small, id) {
   const a = Math.min(fade(t, t0, .45), 1 - fade(t, t1 - .35, .35)); if (a <= 0) return;
   g.globalAlpha = a; g.fillStyle = ACC; g.fillRect(64, y - 74, 44 * eo(seg(t, t0, t0 + .5)), 4);
-  g.fillStyle = INK; g.font = `600 64px ${SANS}`; g.fillText(big, 64, y + (1 - a) * 8);
-  g.fillStyle = DIM; g.font = `500 22px ${MONO}`; g.fillText(small, 64, y + 42);
+  g.font = `600 76px ${SANS}`; otext(big, 64, y + (1 - a) * 8, INK, 6);
+  g.font = `500 27px ${MONO}`; otext(small, 64, y + 48, 'rgba(241,239,233,.85)', 4);
   if (a > .99) texts.push({ id, text: big + ' ' + small, x0: 64, y0: y - 60, x1: 64 + Math.max(g.measureText(small).width, 300), y1: y + 50 });
 }
 function drawOverlay(t) {
@@ -376,23 +379,23 @@ function drawOverlay(t) {
   // 5 · model note and title
   if (t > LBL.model[0] && t < LBL.model[1]) {
     const a = Math.min(fade(t, LBL.model[0], .4), 1 - fade(t, LBL.model[1] - .4, .4)), s = 'MODEL SCHEMATIC';
-    g.globalAlpha = a; g.font = `500 22px ${MONO}`; g.fillStyle = DIM; g.fillText(s, 64, 120);
+    g.globalAlpha = a; g.font = `500 26px ${MONO}`; otext(s, 64, 120, DIM, 4);
     if (a > .99) texts.push({ id: 'model', text: s, x0: 64, y0: 96, x1: 64 + g.measureText(s).width, y1: 128 });
   }
   if (t > LBL.title[0]) {
     const k0 = LBL.title[0];
     g.globalAlpha = fade(t, k0, .5); g.fillStyle = ACC; g.fillRect(64, 150, 56 * eo(seg(t, k0, k0 + .6)), 5);
-    const items = [{ id: 'tT', font: `600 76px ${SANS}`, col: INK, text: 'Poza instant', y: 250, d: .1 }, { id: 'tS', font: `500 22px ${MONO}`, col: DIM, text: "HOW IT'S BUILT · MODEL", y: 300, d: .3 }];
-    for (const it of items) { const a = fade(t, k0 + it.d, .45); if (a <= 0) continue; g.globalAlpha = a; g.font = it.font; g.fillStyle = it.col; g.fillText(it.text, 64, it.y + (1 - a) * 10); if (a > .99) texts.push({ id: it.id, text: it.text, x0: 64, y0: it.y - 70, x1: 64 + g.measureText(it.text).width, y1: it.y + 12 }); }
+    const items = [{ id: 'tT', font: `600 76px ${SANS}`, col: INK, text: 'Poza instant', y: 250, d: .1 }, { id: 'tS', font: `500 26px ${MONO}`, col: DIM, text: "HOW IT'S BUILT · MODEL", y: 304, d: .3 }];
+    for (const it of items) { const a = fade(t, k0 + it.d, .45); if (a <= 0) continue; g.globalAlpha = a; g.font = it.font; otext(it.text, 64, it.y + (1 - a) * 10, it.col, 5); if (a > .99) texts.push({ id: it.id, text: it.text, x0: 64, y0: it.y - 70, x1: 64 + g.measureText(it.text).width, y1: it.y + 12 }); }
   }
   // 6 · subtitles, raised clear of the Shorts interface
   if (!Q.has('nosub')) for (const c of CUE) {
     if (t < c.t0 || t > c.t1) continue;
     const k = Math.min(fade(t, c.t0, .12), 1 - fade(t, c.t1 - .12, .12));
-    g.globalAlpha = k; g.textAlign = 'center'; g.font = SUBFONT; g.shadowColor = 'rgba(0,0,0,.8)'; g.shadowBlur = 16; g.fillStyle = INK;
+    g.globalAlpha = k; g.textAlign = 'center'; g.font = SUBFONT;
     const lines = wrap(c.text, W - 280);
-    lines.forEach((l, i) => g.fillText(l, W / 2, H - 520 - (lines.length - 1 - i) * 58));
-    g.shadowBlur = 0; g.textAlign = 'left';
+    lines.forEach((l, i) => otext(l, W / 2, H - 520 - (lines.length - 1 - i) * 64, INK, 6));
+    g.textAlign = 'left';
   }
   g.globalAlpha = 1;
 }
