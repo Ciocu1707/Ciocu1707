@@ -1,0 +1,55 @@
+1
+00:00:00,450 --> 00:00:03,150
+Ceasul ăsta nu are baterie.
+
+2
+00:00:03,200 --> 00:00:06,500
+Și totuși ticăie. Cum?
+
+3
+00:00:07,550 --> 00:00:10,150
+Totul pornește de la un arc de oțel,
+
+4
+00:00:10,200 --> 00:00:12,900
+strâns spirală într-un butoi.
+
+5
+00:00:13,550 --> 00:00:17,790
+Arcul vrea să se desfacă și împinge un șir de roți dințate.
+
+6
+00:00:18,350 --> 00:00:21,190
+Dar roțile nu au voie să se învârtă liber.
+
+7
+00:00:21,550 --> 00:00:23,950
+Le ține în frâu balansierul,
+
+8
+00:00:24,000 --> 00:00:27,300
+o roată care se leagănă înainte și înapoi.
+
+9
+00:00:27,950 --> 00:00:33,500
+La fiecare legănare, ancora lasă roțile să înainteze un pas mic.
+
+10
+00:00:33,550 --> 00:00:35,100
+Tic. Tac.
+
+11
+00:00:36,150 --> 00:00:39,230
+Multe ceasuri bat așa de 8 ori pe secundă.
+
+12
+00:00:40,050 --> 00:00:44,290
+Axele se rotesc în rubine sintetice, ca să se frece cât mai puțin.
+
+13
+00:00:45,050 --> 00:00:49,780
+Roțile adună bătăile în secunde, minute și ore.
+
+14
+00:00:50,450 --> 00:00:52,960
+Așa e construit un ceas mecanic.
