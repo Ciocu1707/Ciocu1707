@@ -1,0 +1,63 @@
+1
+00:00:00,450 --> 00:00:03,350
+Apeși un buton și televizorul te ascultă
+
+2
+00:00:03,400 --> 00:00:06,800
+din celălalt capăt al camerei. Cum?
+
+3
+00:00:07,450 --> 00:00:12,440
+Sub fiecare buton de cauciuc stă o pastilă care conduce curentul.
+
+4
+00:00:13,050 --> 00:00:16,730
+Când apeși, pastila atinge două contacte de pe placă
+
+5
+00:00:16,780 --> 00:00:18,590
+și închide circuitul.
+
+6
+00:00:19,150 --> 00:00:22,280
+Un cip mic află ce buton ai apăsat.
+
+7
+00:00:22,750 --> 00:00:25,130
+Și îl transformă într-un cod,
+
+8
+00:00:25,180 --> 00:00:27,400
+un șir de unu și de zero.
+
+9
+00:00:27,850 --> 00:00:32,820
+În vârf, un LED trimite codul ca impulsuri de lumină infraroșie.
+
+10
+00:00:33,350 --> 00:00:35,510
+Ochiul nostru nu o vede.
+
+11
+00:00:35,710 --> 00:00:37,800
+Camera telefonului, însă, da.
+
+12
+00:00:38,350 --> 00:00:40,090
+La multe telecomenzi,
+
+13
+00:00:40,140 --> 00:00:43,400
+lumina pâlpâie de 38.000 de ori pe secundă.
+
+14
+00:00:43,750 --> 00:00:46,640
+Senzorul televizorului prinde impulsurile,
+
+15
+00:00:46,690 --> 00:00:49,100
+citește codul și schimbă canalul.
+
+16
+00:00:49,550 --> 00:00:52,150
+Așa e construită o telecomandă.
